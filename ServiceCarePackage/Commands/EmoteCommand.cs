@@ -53,7 +53,7 @@ namespace ServiceCarePackage.Commands
             return restult;
         }
 
-        public async Task HandleAsync(ChatCommandContext ctx, Match match, CancellationToken ct)
+        public async Task<bool> HandleAsync(ChatCommandContext ctx, Match match, CancellationToken ct)
         {
             //Pattern = new(FixedConfig.CommandRegex, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             log.Debug(FixedConfig.CommandRegex);
@@ -66,6 +66,8 @@ namespace ServiceCarePackage.Commands
             moveManager.DisableMovingFor(FixedConfig.CharConfig.StunDuration+100);
             Thread.Sleep(100);
             messageSender.SendMessageNow($"/{matched}");
+
+            return true;
         }
     }
 }

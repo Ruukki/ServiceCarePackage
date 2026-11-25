@@ -22,18 +22,21 @@ namespace ServiceCarePackage.Commands
 
         bool CanExecute(ChatCommandContext ctx, Match match);
 
-        Task HandleAsync(ChatCommandContext ctx, Match match, CancellationToken ct);
+        Task<bool> HandleAsync(ChatCommandContext ctx, Match match, CancellationToken ct);
     }
 
     public sealed record ChatCommandContext(
         XivChatType chatType, int timestamp,
         CharacterKey senderOriginal, SeString sender, SeString message,
-        bool IsSenderOwner = false
+        bool IsSenderOwner = false,
+        bool IsSenderTrusted = false
     );
 
     public static class CommandGuards
     {
         public static bool OwnerOnly(ChatCommandContext ctx) => ctx.IsSenderOwner;
+
+        public static bool OwnerOrTrustedOnly(ChatCommandContext ctx) => ctx.IsSenderOwner || ctx.IsSenderTrusted;
 
         public static bool ChatTypes(ChatCommandContext ctx, params XivChatType[] disAllowed)
         {

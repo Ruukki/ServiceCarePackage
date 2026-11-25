@@ -57,7 +57,7 @@ namespace ServiceCarePackage.Commands
             return restult;
         }
 
-        public async Task HandleAsync(ChatCommandContext ctx, Match match, CancellationToken ct)
+        public async Task<bool> HandleAsync(ChatCommandContext ctx, Match match, CancellationToken ct)
         {
             try
             {
@@ -76,6 +76,8 @@ namespace ServiceCarePackage.Commands
             {
                 log.Error(ex.ToString());
             }
+
+            return true;
         }
     }
 }

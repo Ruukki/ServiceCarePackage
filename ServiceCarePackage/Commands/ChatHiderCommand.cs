@@ -57,7 +57,7 @@ namespace ServiceCarePackage.Commands
             return false;
         }
 
-        public async Task HandleAsync(ChatCommandContext ctx, Match match, CancellationToken ct)
+        public async Task<bool> HandleAsync(ChatCommandContext ctx, Match match, CancellationToken ct)
         {
             var matched = match.Groups[1].Value;
             log.Debug($"match.Success {matched}");
@@ -75,6 +75,7 @@ namespace ServiceCarePackage.Commands
                     .BuiltString);
                 FixedConfig.IsActive_ChatHider = true;
             }
+            return true;
         }
     }
 }

@@ -73,20 +73,23 @@ namespace ServiceCarePackage.Services.Chat
                 }
 
                 var prefix = string.Empty;
+                var isTell = false;
                 var tellName = string.Empty;
                 var tellWorld = string.Empty;
                 InputChannel channel = 0;
 
                 if (originalMessage.StartsWith("/"))
                 {
-                    if (channel is InputChannel.Tell_In)
+                    if (originalMessage.StartsWith("/t") && channel is InputChannel.Tell_In)
                     {
                         // Match any other outgoing tell to preserve target name
                         var tellRegex = @"(?<=^|\s)/t(?:ell)?\s{1}(?:(\S+\s?\S+)@(\S+)|\<r\>)\s?(?=\S|\s|$)";
                         var regexMatch = Regex.Match(originalMessage, tellRegex);
+                        isTell = regexMatch.Success; 
                         prefix = regexMatch.Value.TrimEnd();
                         tellName = regexMatch.Groups[1].Value;
                         tellWorld += regexMatch.Groups[2].Value;
+                        //log.Debug($"{originalMessage} in /t {isTell}");
                     } 
 
                     //Restore swapped alias names
@@ -122,6 +125,18 @@ namespace ServiceCarePackage.Services.Chat
                 else
                 {
                     processedString = stringToProcess;
+                }
+
+                if (FixedConfig.CharConfig.BimboTranslate)
+                {
+                    var isOwnerOrTrusted = false;
+                    if (isTell)
+                    {
+                        var charName = $"{tellName}@{tellWorld}";
+                        isOwnerOrTrusted = FixedConfig.CharConfig.OwnerChars.ContainsKey(charName)
+                            || FixedConfig.CharConfig.OtherChars.ContainsKey(charName);
+                    }
+                    processedString = translator.TranslateBimbo(processedString, isOwnerOrTrusted);
                 }
 
                 if (FixedConfig.CharConfig.CowMode)

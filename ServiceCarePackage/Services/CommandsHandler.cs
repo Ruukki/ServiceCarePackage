@@ -38,11 +38,10 @@ namespace ServiceCarePackage.Services
                     if (!handler.CanExecute(ctx, match))
                     {
                         //log.Debug(handler.GetType().Name + " Success " + match.Groups[1].Value);
-                        return true; // "handled" in the sense that the text was a command, but disallowed
+                        return false; // show messages of dislowed commands
                     }
 
-                    await handler.HandleAsync(ctx, match, ct).ConfigureAwait(false);
-                    return true;
+                    return await handler.HandleAsync(ctx, match, ct).ConfigureAwait(false);
                 }
             }
             catch (Exception ex)

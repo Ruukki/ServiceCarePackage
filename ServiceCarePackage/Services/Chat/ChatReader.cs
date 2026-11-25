@@ -93,6 +93,7 @@ namespace ServiceCarePackage.Services.Chat
                 senderKey = message.Sender.TryGetSenderNameAndWorld(playerState);
             }
             var isSenderOwner = FixedConfig.CharConfig.OwnerChars.ContainsKey(senderKey?.ToString() ?? "");
+            var isSenderTrusted = FixedConfig.CharConfig.OtherChars.ContainsKey(senderKey?.ToString() ?? "");
 
             //_log.Debug($"Sender: {sender.TextValue} type: {type}:{Enum.GetName(typeof(XivChatType), type)} message: {message.TextValue}");
             var originalSender = message.Sender;
@@ -105,7 +106,7 @@ namespace ServiceCarePackage.Services.Chat
                 }
             }
 
-            var ctx = new ChatCommandContext(message.LogKind, message.Timestamp, senderKey, message.Sender, message.Message.TextValue.Trim(), isSenderOwner);
+            var ctx = new ChatCommandContext(message.LogKind, message.Timestamp, senderKey, message.Sender, message.Message.TextValue.Trim(), isSenderOwner, isSenderTrusted);
             var runner = Task.Run(() => commandsHandler.TryDispatchAsync(ctx));
             runner.Wait();
             if (runner.Result)

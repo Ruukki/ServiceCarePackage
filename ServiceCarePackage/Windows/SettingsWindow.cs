@@ -134,6 +134,13 @@ internal class SettingsWindow : Window, IDisposable
                 }
                 Tooltip("Prevents most non healer actions from being used");
 
+                bool bimboTranslate = configManager.Current.BimboTranslate;
+                if (ImGui.Checkbox("Bimbo translate", ref bimboTranslate))
+                {
+                    configManager.Current.BimboTranslate = bimboTranslate;
+                }
+                Tooltip("lyk totally cool stuff");
+
                 ImGui.EndGroup();
                 if (configManager.Current.SettingLockLevels == Enums.SettingLockLevels.Full) { ImGui.EndDisabled(); }
                 #endregion

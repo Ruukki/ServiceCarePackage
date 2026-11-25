@@ -22,6 +22,7 @@ namespace ServiceCarePackage
         public bool EnableForcedWalk { get; set; } = true;
         public bool EnableAliasNameChanger { get; set; } = true;
         public bool HealSlutMode { get; set; } = false;
+        public bool BimboTranslate {  get; set; } = false;
         #endregion
 
         #region Feature data
