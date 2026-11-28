@@ -136,7 +136,7 @@ namespace ServiceCarePackage.Commands
             string response = DegradingResponses[rng.Next(DegradingResponses.Count)];
 
             chatGui.Print(new SeStringBuilder()
-                .AddText(" I just cant resis tsaing this...")
+                .AddText(" I just cant resist saying this...")
                 .BuiltString);
 
             string tellCommand = $"/tell {ctx.senderOriginal.ToString()} {response}";

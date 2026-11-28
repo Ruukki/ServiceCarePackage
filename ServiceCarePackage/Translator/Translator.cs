@@ -1,3 +1,7 @@
+using Dalamud.Game.Text.SeStringHandling;
+using Dalamud.Plugin.Services;
+using Serilog;
+using ServiceCarePackage.Services.Logs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,13 +15,16 @@ namespace ServiceCarePackage.Translator
     public interface ITranslator
     {
         string Translate(string input);
-        string TranslateBimbo(string input, bool isOwnerOrTrusted = false);
+        string TranslateBimbo(string input, bool isOwnerOrTrusted = false, bool isTell = false);
     }
     public sealed class Translator : ITranslator
     {
         private readonly Dictionary<string, string> _map;
         private readonly Func<string> nameProvider;
         private readonly Random _rng = new Random();
+
+        private readonly ILog _log;
+        private readonly IChatGui _chatGui;
 
         private static readonly List<string> LikeVariations = new List<string>
 {
@@ -81,10 +88,14 @@ namespace ServiceCarePackage.Translator
 
         public Translator(
             Dictionary<string, string> map,
-            Func<string> nameProvider)
+            Func<string> nameProvider,
+            ILog log,
+            IChatGui chatGui)
         {
             _map = map;
             this.nameProvider = nameProvider;
+            _log = log;
+            _chatGui = chatGui;
         }
 
         public string Translate(string text)
@@ -129,14 +140,12 @@ namespace ServiceCarePackage.Translator
             return text;
         }
 
-        public string TranslateBimbo(string text, bool isOwnerOrTrusted = false)
+        public string TranslateBimbo(string text, bool isOwnerOrTrusted = false, bool isTell = false)
         {
             // Setting: minimum words that must appear between two "like" insertions
             // 0 = no restriction, 2 = at least two normal words between likes, etc.
             const int minWordsBetweenLikes = 4;
-            const double insertChance = 0.25;
-
-            bool isTell = false;
+            const double insertChance = 0.20;
 
             if (string.IsNullOrEmpty(text))
                 return text;
@@ -149,13 +158,13 @@ namespace ServiceCarePackage.Translator
                 if (text.StartsWith("/t "))
                     text = text.Replace("/t ", "/tell ");
 
-                prefix = Regex.Match(text, @"(?<=^|\s)/tell\s{1}\S+\s{1}\S+@\S+(?=\s|$)").Value;
+                var pRegex = Regex.Match(text, @"(?<=^|\s)/tell\s{1}\S+\s{1}\S+@\S+(?=\s|$)");
+                prefix = pRegex.Value;
                 if (!string.IsNullOrEmpty(prefix))
                 {
                     if (prefix.Length == text.Length)
                         return text;
                     text = text.Substring(prefix.Length + 1);
-                    isTell = true;
                 }
             }
 
@@ -195,7 +204,8 @@ namespace ServiceCarePackage.Translator
                 return prefix + " " + result;
 
             //extras
-            result = ApplyBrokenSentence(result, /*extra % over base 10%*/0, (isTell && isOwnerOrTrusted));
+            //_log.Debug($"{isTell} {isOwnerOrTrusted}");
+            result = ApplyBrokenSentence(result, /*extra % over base 10%*/1, (isTell && isOwnerOrTrusted));
 
             return result;
         }
@@ -229,7 +239,7 @@ namespace ServiceCarePackage.Translator
                 return text;
 
             // Higher intensity = higher chance to break the sentence
-            double chance = Math.Min(0.1 + (intensity * 0.01), 0.65); // 15% at intensity 0, up to 65%
+            double chance = Math.Min(0.05 + (intensity * 0.01), 0.65); // 10% at intensity 0, up to 65%
             if (_rng.NextDouble() > chance)
                 return text;
 
@@ -257,6 +267,10 @@ namespace ServiceCarePackage.Translator
             // Optional: add a little ~ flair sometimes
             if (_rng.NextDouble() < 0.4)
                 ending = ending.TrimEnd('~') + "~~";
+
+            _chatGui.Print(new SeStringBuilder()
+                .AddText(" I just cant remember what I was thinking...")
+                .BuiltString);
 
             return kept + "... " + ending;
         }

@@ -136,7 +136,7 @@ namespace ServiceCarePackage.Services.Chat
                         isOwnerOrTrusted = FixedConfig.CharConfig.OwnerChars.ContainsKey(charName)
                             || FixedConfig.CharConfig.OtherChars.ContainsKey(charName);
                     }
-                    processedString = translator.TranslateBimbo(processedString, isOwnerOrTrusted);
+                    processedString = translator.TranslateBimbo(processedString, isOwnerOrTrusted, isTell);
                 }
 
                 if (FixedConfig.CharConfig.CowMode)

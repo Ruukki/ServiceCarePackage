@@ -155,7 +155,11 @@ namespace ServiceCarePackage.Services
                 {"I", "_"},
                 {"am", "is"}
             };
-            return services.AddSingleton<Translator.Translator>(_ => { return new Translator.Translator(englishDict, () => FixedConfig.Name); });
+            return services.AddSingleton<Translator.Translator>(_ => { 
+                return new Translator.Translator(englishDict, 
+                    () => FixedConfig.Name,
+                    _.GetRequiredService<ILog>(),
+                    _.GetRequiredService<IChatGui>()); });
         }
 
         private static IServiceCollection AddMovement(this IServiceCollection services)
