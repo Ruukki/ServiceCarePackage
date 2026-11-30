@@ -141,6 +141,13 @@ internal class SettingsWindow : Window, IDisposable
                 }
                 Tooltip("lyk totally cool stuff");
 
+                bool cowMode = configManager.Current.CowMode;
+                if (ImGui.Checkbox("Cow mode", ref cowMode))
+                {
+                    configManager.Current.CowMode = cowMode;
+                }
+                Tooltip("Why can I only Moo~~?");
+
                 ImGui.EndGroup();
                 if (configManager.Current.SettingLockLevels == Enums.SettingLockLevels.Full) { ImGui.EndDisabled(); }
                 #endregion

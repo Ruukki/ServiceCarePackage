@@ -1,8 +1,11 @@
 using Dalamud.Game.Command;
+using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using Microsoft.Extensions.DependencyInjection;
 using ServiceCarePackage.Config;
+using ServiceCarePackage.Data;
+using ServiceCarePackage.Helpers;
 using ServiceCarePackage.Services;
 using ServiceCarePackage.Services.Action;
 using ServiceCarePackage.Services.CharacterData;
@@ -12,6 +15,7 @@ using ServiceCarePackage.Services.Logs;
 using ServiceCarePackage.Services.PluginIntegrations;
 using ServiceCarePackage.UI;
 using System;
+using System.Reflection;
 
 namespace ServiceCarePackage;
 
@@ -27,6 +31,7 @@ public sealed class Plugin : IDalamudPlugin
 
     private const string CommandName = "/slutify";
     private const string TestCommandName = "/slut";
+    private const string ConfigSetCommand = "/slutconfig";
 
     //public Configuration Configuration { get; set; }
 
@@ -54,6 +59,10 @@ public sealed class Plugin : IDalamudPlugin
         {
             HelpMessage = "Test Debug"
         });
+        CommandManager.AddHandler(ConfigSetCommand, new CommandInfo(OnConfigSetCommand)
+        {
+            HelpMessage = "Set config command"
+        });
 
         ClientState = services.GetRequiredService<IClientState>();
         if (ClientState != null && ClientState.IsLoggedIn)
@@ -80,13 +89,92 @@ public sealed class Plugin : IDalamudPlugin
 
     private void OnCommand(string command, string args) => ui.ShowMain();
 
+    private void OnConfigSetCommand(string command, string args)
+    {
+        if (string.IsNullOrWhiteSpace(args))
+        {
+            log.Warning("Usage: /configset <setting> <true|false|0|1|on|off>");
+            return;
+        }
+
+        // Strict format check: must be exactly "string boolVariant"
+        var match = System.Text.RegularExpressions.Regex.Match(
+            args.Trim(),
+            @"^(\w+)\s+(true|false|on|off|yes|no|1|0)$",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        if (!match.Success)
+        {
+            log.Warning("Invalid format. Expected: /configset <setting> <true|false|0|1|on|off>");
+            return;
+        }
+
+        var settingAlias = match.Groups[1].Value;
+        var valueRaw = match.Groups[2].Value;
+
+        if (!Generic.TryParseBool(valueRaw, out var boolBalue))
+        {
+            log.Warning($"Invalid value '{boolBalue}'. Use true/false, 0/1, on/off, yes/no.");
+            return;
+        }
+
+        if (!Constants.AllowedSettings.TryGetValue(settingAlias, out var propertyName))
+        {
+            log.Warning($"Unknown or disallowed setting '{settingAlias}'");
+            return;
+        }
+
+        var config = FixedConfig.CharConfig;
+        var prop = typeof(CharacterConfiguration).GetProperty(propertyName, BindingFlags.Public | BindingFlags.Instance);
+        if (prop == null || prop.PropertyType != typeof(bool))
+        {
+            log.Error($"Property {propertyName} not found or not a bool");
+            return;
+        }
+
+        prop.SetValue(config, boolBalue);
+
+        /*if (boolBalue)
+        {
+            FixedConfig.CharConfig.SettingLockLevels = Enums.SettingLockLevels.Full;
+        }
+        else
+        {
+            FixedConfig.CharConfig.SettingLockLevels = Enums.SettingLockLevels.None;
+        }*/
+
+        var configManager = services.GetRequiredService<ConfigManager>();
+        configManager.Save();
+
+        var chatGui = services.GetRequiredService<IChatGui>();
+        chatGui.Print(new SeStringBuilder()
+            .AddUiForeground(31)
+            .AddText("[Config]")
+            .AddUiForegroundOff()
+            .AddText($" set {settingAlias} to {boolBalue}.")
+            .BuiltString);
+
+        log.Debug($"[ConfigSet] {propertyName} = {boolBalue}");
+
+    }
+
     private void OnTestCommand(string command, string args)
     {
-        log.Debug($"[TestCommands] {command} {args}");
+        log.Debug($"[TestCommands] {command}|{args}");
         
-        FixedConfig.CharConfig.CowMode = true;
+        switch (FixedConfig.CharConfig.SettingLockLevels)
+        {
+            case Enums.SettingLockLevels.None:
+                FixedConfig.CharConfig.SettingLockLevels = Enums.SettingLockLevels.Full;
+                break;
+            default:
+                FixedConfig.CharConfig.SettingLockLevels = Enums.SettingLockLevels.None;
+                break;
+        }
+
+        /*FixedConfig.CharConfig.CowMode = true;
         var x = services.GetRequiredService<MessageSender>();
-        x.SendMessageEnqueue("/tell Miki Kiki@Raiden test message");
+        x.SendMessageEnqueue("/tell Miki Kiki@Raiden test message");*/
         /*
         var s = services.GetRequiredService<CharacterDataService>();
 

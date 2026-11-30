@@ -185,5 +185,28 @@ namespace ServiceCarePackage.Helpers
 
             return new CharacterKey(name, world);
         }
+
+        public static bool TryParseBool(string input, out bool result)
+        {
+            result = false;
+            var v = input.Trim().ToLowerInvariant();
+            switch (v)
+            {
+                case "true":
+                case "on":
+                case "yes":
+                case "1":
+                    result = true;
+                    return true;
+                case "false":
+                case "off":
+                case "no":
+                case "0":
+                    result = false;
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 }

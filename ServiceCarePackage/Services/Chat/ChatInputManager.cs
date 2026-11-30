@@ -80,6 +80,12 @@ namespace ServiceCarePackage.Services.Chat
 
                 if (originalMessage.StartsWith("/"))
                 {
+                    if (IsActualCommand(originalMessage))
+                    {
+                        ProcessChatInputHook.Original(uiModule, message, a3);
+                        return;
+                    }
+
                     if (originalMessage.StartsWith("/t") && channel is InputChannel.Tell_In)
                     {
                         // Match any other outgoing tell to preserve target name
@@ -291,6 +297,60 @@ namespace ServiceCarePackage.Services.Chat
             }
 
             return result.ToString();
+        }
+
+        private static readonly HashSet<string> ChatChannelCommands = new(StringComparer.OrdinalIgnoreCase)
+{
+    "say", "s",
+    "yell", "y",
+    "shout", "sh",
+    "tell", "t", "w",
+    "party", "p",
+    "alliance", "a",
+    "freecompany", "fc",
+    "novicenetwork", "n",
+    "echo",
+
+    // Linkshells
+    "linkshell", "l", "ls",
+    "linkshell1", "l1", "ls1",
+    "linkshell2", "l2", "ls2",
+    "linkshell3", "l3", "ls3",
+    "linkshell4", "l4", "ls4",
+    "linkshell5", "l5", "ls5",
+    "linkshell6", "l6", "ls6",
+    "linkshell7", "l7", "ls7",
+    "linkshell8", "l8", "ls8",
+
+    // Cross-world linkshells
+    "cwlinkshell", "cwl",
+    "cwlinkshell1", "cwl1",
+    "cwlinkshell2", "cwl2",
+    "cwlinkshell3", "cwl3",
+    "cwlinkshell4", "cwl4",
+    "cwlinkshell5", "cwl5",
+    "cwlinkshell6", "cwl6",
+    "cwlinkshell7", "cwl7",
+    "cwlinkshell8", "cwl8",
+};
+
+        /// <summary>
+        /// Returns true if the message is a real slash command that should not be modified.
+        /// Chat channel commands (/say, /party, /tell, etc.) return false so their text still gets transformed.
+        /// </summary>
+        private static bool IsActualCommand(string message)
+        {
+            if (string.IsNullOrWhiteSpace(message) || !message.StartsWith('/'))
+                return false;
+
+            // Extract the first token (command name without the leading /)
+            var firstSpace = message.IndexOf(' ');
+            var commandToken = firstSpace == -1
+                ? message[1..]
+                : message[1..firstSpace];
+
+            // If it's a known chat channel, it's NOT a "command" for our purposes
+            return !ChatChannelCommands.Contains(commandToken);
         }
     }
 }

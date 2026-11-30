@@ -133,6 +133,7 @@ namespace ServiceCarePackage.Services
             services.AddSingleton<IChatCommandHandler, MoveBlockCommand>();
             services.AddSingleton<IChatCommandHandler, GilCheckCommand>();
             services.AddSingleton<IChatCommandHandler, DegradingTellCommand>();
+            services.AddSingleton<IChatCommandHandler, ConfigSetCommand>();
 
             return services;
             //return services.AddSingleton<CommandsHandler>(_ => new CommandsHandler(_.GetServices<IChatCommandHandler>()));

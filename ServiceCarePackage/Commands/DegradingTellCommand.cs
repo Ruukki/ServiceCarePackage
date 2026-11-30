@@ -131,7 +131,7 @@ namespace ServiceCarePackage.Commands
         public async Task<bool> HandleAsync(ChatCommandContext ctx, Match match, CancellationToken ct)
         {
             if (DegradingResponses.Count == 0)
-                return false;
+                return false;//false passes themessage through to chat
 
             string response = DegradingResponses[rng.Next(DegradingResponses.Count)];
 

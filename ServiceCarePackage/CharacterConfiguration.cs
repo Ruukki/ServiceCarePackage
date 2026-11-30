@@ -23,6 +23,7 @@ namespace ServiceCarePackage
         public bool EnableAliasNameChanger { get; set; } = true;
         public bool HealSlutMode { get; set; } = false;
         public bool BimboTranslate {  get; set; } = false;
+        public bool CowMode { get; set; } = false;
         #endregion
 
         #region Feature data
@@ -40,7 +41,7 @@ namespace ServiceCarePackage
         public ulong RetainerGil { get; set; } = 0;
         public ulong GilThreshhold { get; set; } = 0;
 
-        public bool CowMode { get; set; } = false;
+        
         #endregion
     }
 }
