@@ -82,7 +82,7 @@ namespace ServiceCarePackage.Services.Action
                 outOptAreaTargeted);
                 }*/
 
-                if (FixedConfig.TotalGil > FixedConfig.CharConfig.GilThreshhold)
+                if (/*FixedConfig.TotalGil*/ FixedConfig.PlayerGil > FixedConfig.CharConfig.GilThreshhold)
                 {
                     return false;
                 }
