@@ -11,8 +11,8 @@
                  "kinky"
              ],
     "InternalName":  "ServiceCarePackage",
-    "AssemblyVersion":  "2026.12.12.2123",
-    "TestingAssemblyVersion":  "2026.12.12.2123",
+    "AssemblyVersion":  "2027.01.01.2324",
+    "TestingAssemblyVersion":  "2027.01.01.2324",
     "DalamudApiLevel":  15,
     "LoadPriority":  696969,
     "RepoUrl":  "https://github.com/Ruukki/ServiceCarePackage",
@@ -20,6 +20,6 @@
     "IsTestingExclusive":  "False",
     "DownloadCount":  420,
     "LastUpdate":  1618608322,
-    "DownloadLinkInstall":  "https://github.com/Ruukki/ServiceCarePackage/releases/download/2026.12.12.2123/ServiceCarePackage.zip",
-    "DownloadLinkUpdate":  "https://github.com/Ruukki/ServiceCarePackage/releases/download/2026.12.12.2123/ServiceCarePackage.zip"
+    "DownloadLinkInstall":  "https://github.com/Ruukki/ServiceCarePackage/releases/download/2027.01.01.2324/ServiceCarePackage.zip",
+    "DownloadLinkUpdate":  "https://github.com/Ruukki/ServiceCarePackage/releases/download/2027.01.01.2324/ServiceCarePackage.zip"
 }]
